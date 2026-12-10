@@ -45,6 +45,7 @@ run.sh  stop.sh               # τοπικό τρέξιμο με Docker
 
 ## Πρόσβαση
 - **VM1 (μαθητής):** χρήστης `user` · `Password123` (ρόλος `user-access`).
+- **Browser του VM1:** το playbook βάζει στην επιφάνεια εργασίας το εικονίδιο **Web Browser** (ανοίγει τη σελίδα επιλογής άσκησης) και ρυθμίζει τον Firefox μέσω πολιτικών (`policies.json`): χωρίς παράθυρο μετάφρασης, με αρχική σελίδα το `http://192.168.10.20/`, χωρίς ερωτήσεις στην πρώτη εκκίνηση.
 - **Lab A webmail:** `eleni.markou@meltemi-logistics.example` · `cadmus2026`.
 
 ## Τοπικά (Docker)

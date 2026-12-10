@@ -1,0 +1,8 @@
+{
+  "policies": {
+    "TranslateEnabled": false,
+    "DontCheckDefaultBrowser": true,
+    "OverrideFirstRunPage": "",
+    "OverridePostUpdatePage": ""
+  }
+}

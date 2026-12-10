@@ -4,7 +4,8 @@
 #    Lab B  Ασφάλιση λογαριασμών μετά από διαρροή κωδικού  (Flask :8091)
 #    Lab C  Προστασία και ανάκτηση αρχείων από ransomware  (Flask :8092)
 #
-#  VM1: Student machine (GUI + Firefox). Resolves every simulated name to VM2 through /etc/hosts.
+#  VM1: Student machine (GUI + web browser). Resolves every simulated name to VM2 through /etc/hosts. The browser
+#       opens on the hub page, has the translation pop-up disabled (the course is in Greek) and a Desktop shortcut.
 #  VM2: Lab server. Apache listens on :80 and routes by name (name-based virtual hosts):
 #        the IP address                      -> hub page that lists the three labs
 #        phishing.labs.example        -> lab A start screen / progress, plus A's simulated websites
@@ -25,6 +26,17 @@
          + lookup('file', '../lab-ransomware-friday/sim/hosts.txt').splitlines()
          + lookup('file', '../hub/hosts.txt').splitlines()
          + ['mail.meltemi-logistics.example'] }}
+    hub_url: "http://192.168.10.20/"
+    # Firefox enterprise policies (read from /etc/firefox/policies or <firefox>/distribution)
+    firefox_policies:
+      policies:
+        TranslateEnabled: false            # the course is in Greek: no "translate this page" pop-up
+        DontCheckDefaultBrowser: true
+        OverrideFirstRunPage: ""
+        OverridePostUpdatePage: ""
+        Homepage:
+          URL: "{{ hub_url }}"
+          StartPage: homepage              # the browser starts on the page that lists the three labs
 
   tasks:
     - name: Install tools
@@ -42,6 +54,55 @@
         regexp: "\\s{{ item }}$"
         line: "192.168.10.20 {{ item }}"
       loop: "{{ lab_hosts }}"
+
+    # ── Browser: no translation pop-up, starts on the lab page, nothing else asked on first run ──
+    - name: "[browser] Create the Firefox policy directories (Ubuntu snap/package and Mozilla build)"
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      loop:
+        - /etc/firefox/policies
+        - /usr/lib/firefox/distribution
+
+    - name: "[browser] Deploy the Firefox policies"
+      ansible.builtin.copy:
+        dest: "{{ item }}/policies.json"
+        owner: root
+        group: root
+        mode: '0644'
+        content: "{{ firefox_policies | to_nice_json }}\n"
+      loop:
+        - /etc/firefox/policies
+        - /usr/lib/firefox/distribution
+
+    # ── Desktop shortcut (the roles below run first, so the user and its home already exist) ──
+    - name: "[desktop] Create the Desktop folder of the student"
+      ansible.builtin.file:
+        path: /home/user/Desktop
+        state: directory
+        owner: user
+        mode: '0755'
+
+    - name: "[desktop] Add the web browser shortcut to the Desktop (opens the lab page)"
+      ansible.builtin.copy:
+        dest: /home/user/Desktop/web-browser.desktop
+        owner: user
+        mode: '0755'
+        content: |
+          [Desktop Entry]
+          Version=1.0
+          Type=Application
+          Name=Web Browser
+          Name[el]=Πρόγραμμα περιήγησης
+          Comment=Άνοιγμα των ασκήσεων
+          Exec=firefox {{ hub_url }}
+          Icon=firefox
+          Terminal=false
+          StartupNotify=true
+          Categories=Network;WebBrowser;
 
   roles:
     - role: user-access

@@ -54,6 +54,9 @@ services:
       - SELKIES_MANUAL_WIDTH=1600
       - SELKIES_MANUAL_HEIGHT=900
       - FIREFOX_CLI=http://192.168.13.20/
+    volumes:
+      # same Firefox policy as the playbook: no translation pop-up (the lab pages are in Greek)
+      - ./firefox-policies.json:/usr/lib/firefox/distribution/policies.json:ro
     extra_hosts: *sites
     ports:
       - "3030:3000"
