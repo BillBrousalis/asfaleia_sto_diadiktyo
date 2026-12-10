@@ -104,6 +104,26 @@
           StartupNotify=true
           Categories=Network;WebBrowser;
 
+    # XFCE asks "Untrusted application launcher" unless the file is executable
+    # AND its checksum is stored in the user's file metadata.
+    - name: "[desktop] Make sure the tools that mark the shortcut as trusted exist"
+      ansible.builtin.apt:
+        name: [dbus, libglib2.0-bin, gvfs]
+        state: present
+
+    - name: "[desktop] Mark the shortcut as trusted (no popup on first click)"
+      ansible.builtin.shell: |
+        f=/home/user/Desktop/web-browser.desktop
+        sum=$(sha256sum "$f" | cut -d' ' -f1)
+        dbus-run-session -- sh -c '
+          gio set -t string "$1" metadata::xfce-exe-checksum "$2" &&
+          gio info -a metadata::xfce-exe-checksum "$1" | grep -q "$2"
+        ' sh "$f" "$sum"
+      become: true
+      become_user: user
+      become_flags: "-H"
+      changed_when: false
+
   roles:
     - role: user-access
       user_access_username: user
